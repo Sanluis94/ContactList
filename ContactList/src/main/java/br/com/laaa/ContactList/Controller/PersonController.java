@@ -3,13 +3,13 @@ package br.com.laaa.ContactList.Controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 import br.com.laaa.ContactList.DTO.PersonDTO;
-import br.com.laaa.ContactList.model.Person;
-import br.com.laaa.ContactList.repository.PersonRepository;
 import br.com.laaa.ContactList.service.PersonService;
 
 import java.util.List;
@@ -26,17 +26,18 @@ import java.util.List;
 public class PersonController {
 
     private final PersonService personService;
-    private final PersonRepository personRepository;
 
-    public PersonController(PersonService personService, PersonRepository personRepository) {
+    public PersonController(PersonService personService) {
         this.personService = personService;
-        this.personRepository = personRepository;
     }
 
     @PostMapping
     @Operation(summary = "Create a new person")
     public ResponseEntity<PersonDTO> createPerson(@RequestBody PersonDTO personDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(personService.createPerson(personDTO));
+        PersonDTO created = personService.createPerson(personDTO);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(created);
     }
 
     @GetMapping("/{id}")

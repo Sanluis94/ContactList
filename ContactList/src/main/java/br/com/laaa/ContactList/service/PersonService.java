@@ -1,6 +1,7 @@
 package br.com.laaa.ContactList.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Sort;
 
 import br.com.laaa.ContactList.DTO.PersonDTO;
 import br.com.laaa.ContactList.Mapper.PersonMapper;
@@ -34,7 +35,7 @@ public class PersonService {
     }
 
     public List<PersonDTO> getAllPersons() {
-        return personRepository.findAll().stream()
+        return personRepository.findAll(Sort.by("name", "id")).stream()
                 .map(personMapper::toDTO)
                 .collect(Collectors.toList());
     }

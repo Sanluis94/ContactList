@@ -27,6 +27,7 @@ class ContactApiTests {
 
         String created = api.perform(post("/api/people").contentType(MediaType.APPLICATION_JSON).content(person.toString()))
                 .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.contacts[0].contact").value("first"))
                 .andReturn().getResponse().getContentAsString();
         long id = json.readTree(created).get("id").asLong();
@@ -48,6 +49,11 @@ class ContactApiTests {
     void returnsClientErrorsForInvalidInputAndMissingPeople() throws Exception {
         api.perform(post("/api/people").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+        api.perform(post("/api/people").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400));
+        api.perform(get("/api/people/not-a-number")).andExpect(status().isBadRequest());
         api.perform(get("/api/people/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
         api.perform(post("/api/contacts").contentType(MediaType.APPLICATION_JSON)
                 .content(json.createObjectNode().put("personId", Long.MAX_VALUE).put("contact", "test")
