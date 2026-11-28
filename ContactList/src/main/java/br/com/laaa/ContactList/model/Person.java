@@ -2,6 +2,7 @@ package br.com.laaa.ContactList.model;
 
 import jakarta.persistence.*;
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Entity representing a person.
@@ -23,7 +24,7 @@ public class Person {
     private Integer contactType;
 
     @OneToMany(mappedBy = "person", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<Contact> contacts;
+    private List<Contact> contacts = new ArrayList<>();
 
 	public Long getId() {
 		return id;

@@ -6,7 +6,6 @@ import br.com.laaa.ContactList.DTO.PersonDTO;
 import br.com.laaa.ContactList.Mapper.PersonMapper;
 import br.com.laaa.ContactList.model.Contact;
 import br.com.laaa.ContactList.model.Person;
-import br.com.laaa.ContactList.repository.ContactRepository;
 import br.com.laaa.ContactList.repository.PersonRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -22,12 +21,10 @@ import java.util.stream.Collectors;
 public class PersonService {
     private final PersonRepository personRepository;
     private final PersonMapper personMapper;
-	private final ContactRepository contactRepository;
 
-    public PersonService(PersonRepository personRepository, PersonMapper personMapper, ContactRepository contactRepository) {
+    public PersonService(PersonRepository personRepository, PersonMapper personMapper) {
         this.personRepository = personRepository;
         this.personMapper = personMapper;
-        this.contactRepository = contactRepository;
     }
 
     public PersonDTO getPersonById(Long id) {
@@ -50,19 +47,17 @@ public class PersonService {
 
         Person person = personMapper.toEntity(personDTO);
 
-        personRepository.save(person);
-
         if (personDTO.contacts() != null) {
             personDTO.contacts().forEach(contactDTO -> {
                 Contact contact = new Contact();
                 contact.setContact(contactDTO.contact());
                 contact.setContactType(contactDTO.contactType());
                 contact.setPerson(person);
-                contactRepository.save(contact);
+                person.getContacts().add(contact);
             });
         }
 
-        return personMapper.toDTO(person);
+        return personMapper.toDTO(personRepository.save(person));
     }
 
 
@@ -83,14 +78,14 @@ public class PersonService {
 
         if (personDTO.contacts() != null) {
            
-            contactRepository.deleteByPerson(person);
+            person.getContacts().clear();
             
             personDTO.contacts().forEach(contactDTO -> {
                 Contact contact = new Contact();
                 contact.setContact(contactDTO.contact());
                 contact.setContactType(contactDTO.contactType());
                 contact.setPerson(person); 
-                contactRepository.save(contact);
+                person.getContacts().add(contact);
             });
         }
         

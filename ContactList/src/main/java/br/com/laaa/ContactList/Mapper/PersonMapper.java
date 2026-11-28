@@ -1,6 +1,7 @@
 package br.com.laaa.ContactList.Mapper;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 import org.springframework.context.annotation.Bean;
 
@@ -16,6 +17,8 @@ import br.com.laaa.ContactList.model.Person;
 public interface PersonMapper {
 	
     PersonDTO toDTO(Person person);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "contacts", ignore = true)
     Person toEntity(PersonDTO personDTO);
 }
 
