@@ -1,6 +1,5 @@
 package br.com.laaa.ContactList.service;
 
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
 import br.com.laaa.ContactList.DTO.PersonDTO;
@@ -24,7 +23,6 @@ public class PersonService {
     private final PersonRepository personRepository;
     private final PersonMapper personMapper;
 	private final ContactRepository contactRepository;
-	private Person person;
 
     public PersonService(PersonRepository personRepository, PersonMapper personMapper, ContactRepository contactRepository) {
         this.personRepository = personRepository;
@@ -50,9 +48,9 @@ public class PersonService {
             throw new IllegalArgumentException("Campos obrigatórios não preenchidos");
         }
 
-        person = personMapper.toEntity(personDTO);
+        Person person = personMapper.toEntity(personDTO);
 
-        person = personRepository.save(person);
+        personRepository.save(person);
 
         if (personDTO.contacts() != null) {
             personDTO.contacts().forEach(contactDTO -> {
@@ -70,10 +68,14 @@ public class PersonService {
 
     @Transactional
     public PersonDTO updatePerson(Long id, PersonDTO personDTO) {
-        person = personRepository.findById(id)
+        Person person = personRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Person not found"));
         
         person.setName(personDTO.name());
+        person.setEmail(personDTO.email());
+        person.setPhone(personDTO.phone());
+        person.setActive(personDTO.active());
+        person.setContactType(personDTO.contactType());
         person.setAddress(personDTO.address());
         person.setZipCode(personDTO.zipCode());
         person.setCity(personDTO.city());
