@@ -41,9 +41,7 @@ public class PersonService {
 
     @Transactional
     public PersonDTO createPerson(PersonDTO personDTO) {
-        if (personDTO.name() == null || personDTO.email() == null || personDTO.phone() == null) {
-            throw new IllegalArgumentException("Campos obrigatórios não preenchidos");
-        }
+        validatePerson(personDTO);
 
         Person person = personMapper.toEntity(personDTO);
 
@@ -63,6 +61,7 @@ public class PersonService {
 
     @Transactional
     public PersonDTO updatePerson(Long id, PersonDTO personDTO) {
+        validatePerson(personDTO);
         Person person = personRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Person not found"));
         
@@ -90,6 +89,20 @@ public class PersonService {
         }
         
         return personMapper.toDTO(personRepository.save(person));
+    }
+
+    private static void validatePerson(PersonDTO person) {
+        if (blank(person.name()) || blank(person.email()) || blank(person.phone())) {
+            throw new IllegalArgumentException("Name, email and phone are required");
+        }
+        if (person.contacts() != null && person.contacts().stream()
+                .anyMatch(contact -> contact == null || blank(contact.contact()) || contact.contactType() == null)) {
+            throw new IllegalArgumentException("Each contact requires a value and type");
+        }
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
     }
 
     public void deletePerson(Long id) {
