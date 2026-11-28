@@ -36,14 +36,7 @@ public class PersonController {
     @PostMapping
     @Operation(summary = "Create a new person")
     public ResponseEntity<PersonDTO> createPerson(@RequestBody PersonDTO personDTO) {
-        try {
-            PersonDTO createdPerson = personService.createPerson(personDTO);
-            return new ResponseEntity<>(createdPerson, HttpStatus.CREATED);
-        } catch (Exception e) {
-            // Log the exception for debugging
-            e.printStackTrace();
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(personService.createPerson(personDTO));
     }
 
     @GetMapping("/{id}")

@@ -52,13 +52,13 @@ public class ContactService {
     public ContactDTO getContactById(Long id) {
         return contactRepository.findById(id)
                 .map(contactMapper::toDTO)
-                .orElseThrow(() -> new RuntimeException("Contact not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Contact not found"));
     }
 
     @Transactional
     public ContactDTO updateContact(Long id, ContactDTO contactDTO) {
         Contact contact = contactRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Contact not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Contact not found"));
         
         contact.setContact(contactDTO.contact());
         contact.setContactType(contactDTO.contactType());
@@ -68,7 +68,7 @@ public class ContactService {
     @Transactional
     public void deleteContact(Long id) {
         if (!contactRepository.existsById(id)) {
-            throw new RuntimeException("Contact not found");
+            throw new EntityNotFoundException("Contact not found");
         }
         contactRepository.deleteById(id);
     }

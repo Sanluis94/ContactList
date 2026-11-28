@@ -30,7 +30,7 @@ public class PersonService {
     public PersonDTO getPersonById(Long id) {
         return personRepository.findById(id)
                 .map(personMapper::toDTO)
-                .orElseThrow(() -> new RuntimeException("Person not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Person not found"));
     }
 
     public List<PersonDTO> getAllPersons() {
@@ -93,6 +93,7 @@ public class PersonService {
     }
 
     public void deletePerson(Long id) {
+        if (!personRepository.existsById(id)) throw new EntityNotFoundException("Person not found");
         personRepository.deleteById(id);
     }
 }
