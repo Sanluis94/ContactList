@@ -16,6 +16,7 @@ public interface ContactMapper {
     @Mapping(source = "person.id", target = "personId")
     ContactDTO toDTO(Contact contact);
     
-    @Mapping(source = "personId", target = "person.id")
+    @Mapping(target = "person", ignore = true)
+    @Mapping(target = "id", ignore = true)
     Contact toEntity(ContactDTO contactDTO);
 }

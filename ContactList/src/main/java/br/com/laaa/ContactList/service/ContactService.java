@@ -34,6 +34,8 @@ public class ContactService {
     
     @Transactional
     public ContactDTO createContact(ContactDTO contactDTO) {
+        validateContact(contactDTO);
+        if (contactDTO.personId() == null) throw new IllegalArgumentException("A person is required");
         Person person = personRepository.findById(contactDTO.personId())
                 .orElseThrow(() -> new EntityNotFoundException("Person not found"));
 
@@ -57,12 +59,19 @@ public class ContactService {
 
     @Transactional
     public ContactDTO updateContact(Long id, ContactDTO contactDTO) {
+        validateContact(contactDTO);
         Contact contact = contactRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Contact not found"));
         
         contact.setContact(contactDTO.contact());
         contact.setContactType(contactDTO.contactType());
         return contactMapper.toDTO(contactRepository.save(contact));
+    }
+
+    private static void validateContact(ContactDTO contact) {
+        if (contact.contact() == null || contact.contact().isBlank() || contact.contactType() == null) {
+            throw new IllegalArgumentException("A contact value and type are required");
+        }
     }
 
     @Transactional
